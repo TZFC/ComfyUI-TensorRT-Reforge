@@ -152,8 +152,8 @@ def _ensure_tensorrt_search_paths() -> list[str]:
     return folder_paths.get_filename_list("tensorrt")
 
 class TRTModelPatcher(comfy.model_patcher.ModelPatcher):
-    def __init__(self, model: comfy.model_base.BaseModel, load_device: torch.device, offload_device: torch.device, size: int = 0, weight_inplace_update: bool=False, weight_mapping: Optional[WeightsNameMap] = None, shape_mapping: Optional[WeightsShapeMap] = None, bundle_metadata: Optional[dict[str, Any]] = None) -> None:
-        super().__init__(model, load_device, offload_device, size=size, weight_inplace_update=weight_inplace_update)
+    def __init__(self, model: comfy.model_base.BaseModel, load_device: torch.device, offload_device: torch.device, size: int = 0, weight_inplace_update: bool=False, weight_mapping: Optional[WeightsNameMap] = None, shape_mapping: Optional[WeightsShapeMap] = None, bundle_metadata: Optional[dict[str, Any]] = None, **kwargs: Any) -> None:
+        super().__init__(model, load_device, offload_device, size=size, weight_inplace_update=weight_inplace_update, **kwargs)
         self.weight_mapping = weight_mapping
         self.shape_mapping = shape_mapping
         self.original_weight_path = self._resolve_original_weight(bundle_metadata)
@@ -223,12 +223,12 @@ class TRTModelPatcher(comfy.model_patcher.ModelPatcher):
         return ret_state_dict
     
     @override
-    def clone(self, disable_dynamic: bool = False, model_override: Optional[Any] = None):
+    def clone(self, disable_dynamic: bool = False, model_override: Optional[Any] = None, **kwargs: Any):
         weight_mapping = self.weight_mapping
         shape_mapping = self.shape_mapping
         original_weight_path = self.original_weight_path
         dummy_state_dict = self.dummy_state_dict
-        n = cast(TRTModelPatcher, super().clone(disable_dynamic=disable_dynamic, model_override=model_override)) # pyright: ignore[reportUnknownMemberType]
+        n = cast(TRTModelPatcher, super().clone(disable_dynamic=disable_dynamic, model_override=model_override, **kwargs)) # pyright: ignore[reportUnknownMemberType]
         n.weight_mapping = weight_mapping
         n.shape_mapping = shape_mapping
         n.original_weight_path = original_weight_path
